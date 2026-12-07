@@ -231,4 +231,14 @@ class BukuTamuController extends Controller
 
         return view('buku-tamu.konfirmasi', compact('janjiTemu'));
     }
+
+    // JSON STATUS (dipakai halaman konfirmasi untuk memeriksa pembaruan status otomatis)
+    public function statusKonfirmasi($kode)
+    {
+        $janjiTemu = JanjiTemu::where('kode_kunjungan', $kode)->firstOrFail();
+
+        return response()->json([
+            'status' => $janjiTemu->status,
+        ]);
+    }
 }

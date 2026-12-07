@@ -737,6 +737,16 @@
 
                 </a>
 
+                <!-- [BARU] MENU LAPORAN HARIAN (rekap tamu per pegawai) -->
+
+                <a href="{{ route('admin.laporan-harian.index') }}"
+                   class="{{ request()->routeIs('admin.laporan-harian.*') ? 'active' : '' }}">
+
+                    <span class="menu-icon">▦</span>
+                    <span>Laporan Harian</span>
+
+                </a>
+
             </nav>
 
             <!-- TOMBOL LOGOUT -->

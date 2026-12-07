@@ -8,6 +8,7 @@ use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\PermohonanKunjunganController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\LaporanHarianController;
 
 // [BARU] Kehadiran pegawai
 use App\Http\Controllers\KehadiranController;
@@ -63,6 +64,10 @@ Route::post('/ajukan-janji', [BukuTamuController::class, 'simpanJanji'])
 // 8. KONFIRMASI KUNJUNGAN
 Route::get('/konfirmasi/{kode}', [BukuTamuController::class, 'konfirmasi'])
     ->name('buku-tamu.konfirmasi');
+
+// [BARU] CEK STATUS (dipakai halaman konfirmasi untuk pembaruan otomatis)
+Route::get('/konfirmasi/{kode}/status', [BukuTamuController::class, 'statusKonfirmasi'])
+    ->name('buku-tamu.konfirmasi.status');
 
 
 // ==================================================
@@ -156,6 +161,11 @@ Route::prefix('admin')
             ->whereNumber('id')
             ->name('permohonan.update-status');
 
+        // [BARU] KIRIM ULANG WHATSAPP (permohonan yang sudah diterima)
+        Route::post('/permohonan-kunjungan/{id}/kirim-wa', [PermohonanKunjunganController::class, 'kirimWhatsApp'])
+            ->whereNumber('id')
+            ->name('permohonan.kirim-wa');
+
 
         // ==================================================
         // RIWAYAT KUNJUNGAN
@@ -177,6 +187,10 @@ Route::prefix('admin')
         Route::get('/laporan/mingguan', function () {
             return redirect()->route('admin.laporan.index', ['jenis_laporan' => 'mingguan']);
         })->name('laporan.mingguan');
+
+        // [BARU] LAPORAN KUNJUNGAN HARIAN (rekap per pegawai)
+        Route::get('/laporan-harian', [LaporanHarianController::class, 'index'])
+            ->name('laporan-harian.index');
 
     });
 

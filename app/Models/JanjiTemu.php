@@ -18,14 +18,52 @@ class JanjiTemu extends Model
         'waktu_kunjungan',
         'catatan',
         'status',
+        'nomor_antrian',
+        'alasan_penolakan',
+        'diproses_at',
+        'wa_status',
     ];
 
     protected $casts = [
         'tanggal_kunjungan' => 'date',
+        'diproses_at' => 'datetime',
     ];
 
     public function pegawai()
     {
         return $this->belongsTo(Pegawai::class);
+    }
+
+    // ==================================================
+    // PESAN WHATSAPP UNTUK PERMOHONAN YANG DITERIMA
+    // ==================================================
+    public function pesanDiterima(): string
+    {
+        $hari = $this->tanggal_kunjungan
+            ->locale('id')
+            ->translatedFormat('l, d F Y');
+
+        $pegawai = $this->pegawai->nama_lengkap ?? '-';
+
+        return "Yth. Bapak/Ibu {$this->nama_tamu},\n\n"
+            . "Permohonan kunjungan Anda ke Dinas Kearsipan dan Perpustakaan Kabupaten Cirebon "
+            . "telah *DITERIMA*.\n\n"
+            . "Kode Antrian : {$this->nomor_antrian}\n"
+            . "Kode Kunjungan : {$this->kode_kunjungan}\n"
+            . "Pegawai Tujuan : {$pegawai}\n"
+            . "Hari/Tanggal : {$hari}\n"
+            . "Waktu : {$this->waktu_kunjungan} WIB\n\n"
+            . "Silakan datang sesuai hari dan jam yang telah ditentukan, "
+            . "lalu tunjukkan kode antrian ini kepada petugas. Terima kasih.\n\n"
+            . "Dinas Kearsipan dan Perpustakaan Kabupaten Cirebon";
+    }
+
+    // Tautan WhatsApp (wa.me) dengan pesan sudah terisi,
+    // dipakai sebagai cadangan jika pengiriman otomatis belum aktif.
+    public function linkWhatsApp(): string
+    {
+        $nomor = \App\Services\WhatsAppService::normalisasiNomor($this->telepon);
+
+        return 'https://wa.me/' . $nomor . '?text=' . rawurlencode($this->pesanDiterima());
     }
 }
