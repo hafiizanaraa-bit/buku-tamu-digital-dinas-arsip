@@ -9,6 +9,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\PermohonanKunjunganController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LaporanHarianController;
+use App\Http\Controllers\CekStatusController;
 
 // [BARU] Kehadiran pegawai
 use App\Http\Controllers\KehadiranController;
@@ -68,6 +69,14 @@ Route::get('/konfirmasi/{kode}', [BukuTamuController::class, 'konfirmasi'])
 // [BARU] CEK STATUS (dipakai halaman konfirmasi untuk pembaruan otomatis)
 Route::get('/konfirmasi/{kode}/status', [BukuTamuController::class, 'statusKonfirmasi'])
     ->name('buku-tamu.konfirmasi.status');
+
+// [BARU] CEK STATUS KUNJUNGAN (pengunjung yang sudah mengajukan janji temu)
+Route::get('/cek-status', [CekStatusController::class, 'index'])
+    ->name('buku-tamu.cek-status');
+
+Route::post('/cek-status', [CekStatusController::class, 'cari'])
+    ->middleware('throttle:10,1')
+    ->name('buku-tamu.cek-status.cari');
 
 
 // ==================================================
