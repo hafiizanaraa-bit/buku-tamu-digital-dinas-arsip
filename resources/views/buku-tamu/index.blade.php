@@ -275,7 +275,7 @@
             line-height: 1.35;
         }
 
-        /* LENCANA JAM PELAYANAN */
+        /* LENCANA JAM OPERASIONAL (2 baris: Senin-Kamis dan Jumat) */
         .hours-badge {
             position: absolute;
             top: 20px;
@@ -283,12 +283,12 @@
             z-index: 2;
             display: inline-flex;
             align-items: center;
-            gap: 9px;
-            padding: 10px 15px;
+            gap: 10px;
+            padding: 10px 16px;
             color: white;
             font-size: 12px;
             font-weight: 600;
-            line-height: 1.6;
+            line-height: 1.55;
             background: rgba(11, 27, 51, .55);
             border: 1px solid rgba(255, 255, 255, .25);
             border-radius: 18px;
@@ -320,6 +320,84 @@
             margin-bottom: 14px;
             color: var(--muted);
             font-size: 14px;
+        }
+
+        /* KARTU CEK STATUS (untuk pengunjung yang sudah mengajukan janji temu) */
+        .status-card {
+            width: 100%;
+            max-width: 390px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            background: white;
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--gold);
+            border-radius: 18px;
+            box-shadow: 0 6px 20px rgba(11, 27, 51, .06);
+        }
+
+        .status-card-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .status-card-text strong {
+            display: block;
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .status-card-text span {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .status-btn {
+            flex-shrink: 0;
+            padding: 11px 16px;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            background: linear-gradient(135deg, var(--navy), var(--navy-dark));
+            border-radius: 999px;
+            transition: transform .25s;
+        }
+
+        .status-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .status-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--gold);
+        }
+
+        .atau-divider {
+            width: 100%;
+            max-width: 390px;
+            margin: 18px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            font-size: 11px;
+            letter-spacing: .5px;
+        }
+
+        .atau-divider::before,
+        .atau-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line);
         }
 
         /* SLIDER GESER UNTUK MEMULAI */
@@ -569,6 +647,13 @@
                 margin: 0 auto;
                 max-width: 100%;
             }
+
+            .status-card,
+            .atau-divider {
+                margin-left: auto;
+                margin-right: auto;
+                max-width: 100%;
+            }
         }
 
         /* HP KECIL */
@@ -644,6 +729,7 @@
                 left: 12px;
                 padding: 8px 12px;
                 font-size: 10px;
+                gap: 8px;
             }
 
             .slider {
@@ -732,6 +818,7 @@
 
                     <div class="image-overlay"></div>
 
+                    <!-- JAM OPERASIONAL -->
                     <div class="hours-badge">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <circle cx="12" cy="12" r="9"/>
@@ -754,6 +841,20 @@
 
             <!-- TOMBOL MEMULAI -->
             <div class="start-section">
+
+                <!-- CEK STATUS: untuk yang sudah mengajukan janji temu -->
+                <div class="status-card">
+                    <div class="status-card-text">
+                        <strong>Sudah mengajukan janji temu?</strong>
+                        <span>Cek apakah permohonan Anda diterima atau ditolak.</span>
+                    </div>
+
+                    <a href="{{ route('buku-tamu.cek-status') }}" class="status-btn">
+                        Cek Status
+                    </a>
+                </div>
+
+                <div class="atau-divider">atau, jika belum</div>
 
                 <p class="start-description">
                     Silakan mulai untuk melakukan kunjungan
@@ -809,6 +910,7 @@
     <script>
         (function () {
 
+            // Alur baru: Beranda -> Kehadiran Pegawai -> Lokasi -> Survei -> ...
             const tujuan = "{{ route('buku-tamu.kehadiran') }}";
 
             const slider = document.getElementById('slider');
