@@ -79,9 +79,29 @@ class PermohonanKunjunganController extends Controller
                 'wa_status' => null,
             ]);
 
-            return redirect()
+            // Kirim WhatsApp penolakan (jika FONNTE_TOKEN sudah diisi)
+            $hasil = $whatsapp->kirim($permohonan->telepon, $permohonan->pesanDitolak());
+
+            $permohonan->update(['wa_status' => $hasil]);
+
+            $pesan = 'Permohonan kunjungan ditolak. Pengunjung juga dapat melihat alasannya di halaman status. ';
+
+            $pesan .= match ($hasil) {
+                'terkirim' => 'Pesan WhatsApp penolakan berhasil dikirim ke pengunjung.',
+                'gagal' => 'Pesan WhatsApp otomatis gagal dikirim, silakan kirim manual dengan tombol WhatsApp.',
+                default => 'Pengiriman otomatis belum diaktifkan, silakan kirim dengan tombol WhatsApp.',
+            };
+
+            $redirect = redirect()
                 ->route('admin.permohonan.index')
-                ->with('success', 'Permohonan kunjungan ditolak. Pengunjung akan melihat alasannya di halaman status.');
+                ->with('success', $pesan);
+
+            if ($hasil !== 'terkirim') {
+                $redirect->with('wa_link', $permohonan->linkWhatsApp())
+                         ->with('wa_nama', $permohonan->nama_tamu);
+            }
+
+            return $redirect;
         }
 
         // ---------- DITERIMA ----------
@@ -133,18 +153,18 @@ class PermohonanKunjunganController extends Controller
 
 
     // ==================================================
-    // KIRIM ULANG PESAN WHATSAPP (permohonan yang sudah diterima)
+    // KIRIM ULANG PESAN WHATSAPP (permohonan yang sudah diterima / ditolak)
     // ==================================================
 
     public function kirimWhatsApp($id, WhatsAppService $whatsapp)
     {
         $permohonan = JanjiTemu::with('pegawai')->findOrFail($id);
 
-        if ($permohonan->status !== 'Diterima') {
-            return back()->withErrors(['status' => 'Pesan hanya dapat dikirim untuk permohonan yang diterima.']);
+        if (!in_array($permohonan->status, ['Diterima', 'Ditolak'])) {
+            return back()->withErrors(['status' => 'Pesan hanya dapat dikirim untuk permohonan yang sudah diterima atau ditolak.']);
         }
 
-        $hasil = $whatsapp->kirim($permohonan->telepon, $permohonan->pesanDiterima());
+        $hasil = $whatsapp->kirim($permohonan->telepon, $permohonan->pesanWhatsApp());
 
         $permohonan->update(['wa_status' => $hasil]);
 

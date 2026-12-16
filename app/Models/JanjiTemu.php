@@ -58,12 +58,47 @@ class JanjiTemu extends Model
             . "Dinas Kearsipan dan Perpustakaan Kabupaten Cirebon";
     }
 
+    // ==================================================
+    // PESAN WHATSAPP UNTUK PERMOHONAN YANG DITOLAK
+    // ==================================================
+    public function pesanDitolak(): string
+    {
+        $hari = $this->tanggal_kunjungan
+            ->locale('id')
+            ->translatedFormat('l, d F Y');
+
+        $pegawai = $this->pegawai->nama_lengkap ?? '-';
+
+        $alasan = $this->alasan_penolakan
+            ?: 'Pegawai yang dituju memiliki agenda lain pada jadwal tersebut.';
+
+        return "Yth. Bapak/Ibu {$this->nama_tamu},\n\n"
+            . "Mohon maaf, permohonan kunjungan Anda ke Dinas Kearsipan dan Perpustakaan Kabupaten Cirebon "
+            . "belum dapat kami terima (*DITOLAK*).\n\n"
+            . "Kode Kunjungan : {$this->kode_kunjungan}\n"
+            . "Pegawai Tujuan : {$pegawai}\n"
+            . "Hari/Tanggal : {$hari}\n"
+            . "Waktu : {$this->waktu_kunjungan} WIB\n"
+            . "Alasan : {$alasan}\n\n"
+            . "Silakan mengajukan kembali dengan jadwal lain melalui Buku Tamu Digital. "
+            . "Terima kasih atas pengertiannya.\n\n"
+            . "Dinas Kearsipan dan Perpustakaan Kabupaten Cirebon";
+    }
+
+    // Pesan WhatsApp sesuai status permohonan (Diterima / Ditolak)
+    public function pesanWhatsApp(): string
+    {
+        return $this->status === 'Ditolak'
+            ? $this->pesanDitolak()
+            : $this->pesanDiterima();
+    }
+
     // Tautan WhatsApp (wa.me) dengan pesan sudah terisi,
     // dipakai sebagai cadangan jika pengiriman otomatis belum aktif.
     public function linkWhatsApp(): string
     {
         $nomor = \App\Services\WhatsAppService::normalisasiNomor($this->telepon);
 
-        return 'https://wa.me/' . $nomor . '?text=' . rawurlencode($this->pesanDiterima());
+        return 'https://wa.me/' . $nomor . '?text=' . rawurlencode($this->pesanWhatsApp());
     }
 }

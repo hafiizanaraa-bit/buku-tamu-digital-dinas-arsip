@@ -208,6 +208,11 @@
                                     @if ($permohonan->alasan_penolakan)
                                         <span class="alasan">{{ $permohonan->alasan_penolakan }}</span>
                                     @endif
+                                    @if ($permohonan->wa_status == 'terkirim')
+                                        <span class="wa-info">✓ WhatsApp terkirim</span>
+                                    @elseif ($permohonan->wa_status)
+                                        <span class="wa-info">WhatsApp belum terkirim</span>
+                                    @endif
 
                                 @else
                                     <span class="status">{{ $permohonan->status }}</span>
@@ -236,7 +241,7 @@
                                             <button type="submit" class="btn-aksi btn-terima">Terima</button>
                                         </form>
 
-                                        <!-- TOLAK (dengan alasan) -->
+                                        <!-- TOLAK (dengan alasan + WhatsApp penolakan dikirim) -->
                                         <form
                                             action="{{ route('admin.permohonan.update-status', $permohonan->id) }}"
                                             method="POST"
@@ -275,6 +280,16 @@
                                         </form>
 
                                     @elseif ($permohonan->status == 'Ditolak')
+
+                                        <!-- KIRIM ULANG WHATSAPP (PENOLAKAN) -->
+                                        <form
+                                            action="{{ route('admin.permohonan.kirim-wa', $permohonan->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Kirim pesan WhatsApp penolakan ke pengunjung?')"
+                                        >
+                                            @csrf
+                                            <button type="submit" class="btn-aksi btn-wa">Kirim WhatsApp</button>
+                                        </form>
 
                                         <!-- UBAH MENJADI DITERIMA -->
                                         <form
